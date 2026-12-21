@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MX — Universal Provision</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(135deg,#0b1e3a,#123a6d 55%,#0e5a6d);min-height:100vh;color:#10233f;padding:28px 20px}
+  .wrap{max-width:880px;margin:0 auto}
+  .card{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:36px 34px 30px}
+  .logo{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#123a6d,#0e9bb5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-bottom:16px}
+  h1{font-size:26px;line-height:1.25}
+  .sub{color:#5a6b82;font-size:14px;margin:6px 0 18px}
+  .explain{background:#eef5fb;border:1px solid #d4e4f2;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2c4258;margin-bottom:18px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0;font-weight:700;color:#123a6d}
+  .step{background:#eef5fb;border:1.5px solid #d4e4f2;border-radius:999px;padding:8px 14px;font-size:14px}
+  .arrow{color:#0e9bb5}
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+  .tool{border:1.5px solid #e1e9f2;border-radius:12px;padding:16px;font-size:15px;font-weight:700;color:#123a6d}
+  .tool small{display:block;font-weight:500;color:#5a6b82;margin-top:5px;line-height:1.45}
+  .foot{margin-top:22px;font-size:13px;color:#8494ab;text-align:center;line-height:1.6}
+  a{color:#0e7c96}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="logo">MX</div>
+  <h1>Universal Provision</h1>
+  <p class="sub">MeriXa · Network as Code · NetBox approval gate · Observability</p>
+  <div class="explain"><b>What is Universal Provision?</b> One way to describe a network change once, have it checked and approved, then applied the same way every time. No hand-typed changes, no drift. Nothing is applied without approval.</div>
+  <div class="flow">
+    <span class="step">Planned</span><span class="arrow">→</span>
+    <span class="step">Staged</span><span class="arrow">→</span>
+    <span class="step">Approved</span><span class="arrow">→</span>
+    <span class="step">Active</span>
+  </div>
+  <div class="tools">
+    <div class="tool">Describe<small>Capture the intended change in one place, in a standard form.</small></div>
+    <div class="tool">Check<small>Validate the change before anything is applied.</small></div>
+    <div class="tool">Approve<small>NetBox approval gate — Planned → Staged → Approved → Active.</small></div>
+    <div class="tool">Apply<small>Apply approved changes the same way every time.</small></div>
+    <div class="tool">Observe<small>Telemetry, metrics, logs and alerts confirm the result.</small></div>
+    <div class="tool">Review drift<small>Differences are flagged for human review, never auto-accepted.</small></div>
+  </div>
+  <p class="foot"><a href="../">← Back to MX logon</a><br>Planned → Staged → Approved → Active</p>
+</div></div>
+</body>
+</html>

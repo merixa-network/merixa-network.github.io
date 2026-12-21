@@ -36,16 +36,14 @@
 <div class="card" id="logon">
   <div class="logo">MX</div>
   <h1>MeriXa — Universal Provisioning Tools</h1>
-  <p class="sub">Network as Code · NetBox approval gate · ACI provisioning</p>
+  <p class="sub">Network as Code · NetBox approval gate · Observability</p>
   <div class="explain">
-    <b>What is MX — MeriXa?</b> One front door for network provisioning — describe the change once, and it is checked, approved, then applied the same way every time. No hand-typed APIC changes, no drift.
+    <b>What is MX — MeriXa?</b> One front door for network provisioning — describe the change once, and it is checked, approved, then applied the same way every time. No hand-typed changes, no drift.
     <ul>
-      <li><b>ACI One-Time Setup</b> — capture fabric bring-up data before discovery</li>
-      <li><b>BAU Tenant Provisioning</b> — day-2 tenant, VRF, BD, EPG and contract changes</li>
       <li><b>NetBox Approval Gate</b> — every change flows Planned → Staged → Approved → Active</li>
       <li><b>Observability</b> — telemetry, metrics, logs and alerts in one view</li>
     </ul>
-    <p style="margin-top:8px">Log on below to open the tools. Nothing reaches a live APIC without approval.</p>
+    <p style="margin-top:8px">Log on below to open the tools. Nothing is applied without approval.</p>
   </div>
   <div class="err" id="err">Incorrect username or password. Try again.</div>
   <form id="form">
@@ -59,7 +57,7 @@
     </div>
     <button type="submit">Log on</button>
   </form>
-  <p class="foot">Planned → Staged → Approved → Active<br>Nothing is applied to a live APIC without approval.</p>
+  <p class="foot">Planned → Staged → Approved → Active<br>Nothing is applied without approval.</p>
 </div>
 
 <div class="card" id="app" style="max-width:560px">
@@ -68,8 +66,6 @@
   <p class="sub" id="appsub">MeriXa — Universal Provisioning Tools — choose a tool.</p>
   <div class="explain" id="viewonly" style="display:none"><b>View-only access.</b> You can look around the tools, but changes, approvals and provisioning actions are disabled for this account.</div>
   <div class="tools">
-    <a class="tool" href="#">ACI One-Time Setup<small>Fabric bring-up data capture</small></a>
-    <a class="tool" href="#">BAU Tenant Provisioning<small>Day-2 tenant changes via NetBox</small></a>
     <a class="tool" href="#">NetBox Approval Gate<small>Planned → staged → approved → active</small></a>
     <a class="tool" href="#">Observability<small>Telemetry, metrics, logs, alerts</small></a>
   </div>

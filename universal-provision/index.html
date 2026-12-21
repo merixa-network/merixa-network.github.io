@@ -45,6 +45,20 @@
     <span class="step">Approval Pull Request</span><span class="arrow">→</span>
     <span class="step">…</span>
   </div>
+  <div class="explain"><b>ISE Network as Code</b> — Cisco ISE is a provisioning target in this same flow. Identity, network access and TrustSec policy are described as YAML desired state (<code>ise.nac.yaml</code>), checked in the pipeline and lab, approved by pull request, then applied to the ISE Policy Administration Node by Terraform using the <code>netascode/nac-ise/ise</code> module and <code>CiscoDevNet/ise</code> provider over the ISE ERS and Open APIs. No GUI clicking, no drift — the repo is the record of ISE policy.</div>
+  <div class="flow">
+    <span class="step">ISE YAML</span><span class="arrow">→</span>
+    <span class="step">Terraform Plan</span><span class="arrow">→</span>
+    <span class="step">Lab PAN Test</span><span class="arrow">→</span>
+    <span class="step">Approval Pull Request</span><span class="arrow">→</span>
+    <span class="step">ISE PAN (ERS + Open API)</span>
+  </div>
+  <div class="tools">
+    <div class="tool">ISE Identity<small>Users, identity groups, endpoints and profiling as code.</small></div>
+    <div class="tool">ISE Network Resources<small>Network devices and device groups — RADIUS/TACACS+ clients as code.</small></div>
+    <div class="tool">ISE Network Access<small>Policy sets, conditions, authorization profiles and rules as code.</small></div>
+    <div class="tool">ISE TrustSec<small>Security groups (SGTs), SGACLs and matrix policy as code.</small></div>
+  </div>
   <div class="tools">
     <div class="tool">Describe<small>Capture the intended change in one place, in a standard form.</small></div>
     <div class="tool">Check<small>Validate the change before anything is applied.</small></div>

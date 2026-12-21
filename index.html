@@ -64,8 +64,9 @@
 
 <div class="card" id="app" style="max-width:560px">
   <div class="logo">MX</div>
-  <h1>Welcome</h1>
-  <p class="sub">MeriXa — Universal Provisioning Tools — choose a tool.</p>
+  <h1 id="welcome">Welcome</h1>
+  <p class="sub" id="appsub">MeriXa — Universal Provisioning Tools — choose a tool.</p>
+  <div class="explain" id="viewonly" style="display:none"><b>View-only access.</b> You can look around the tools, but changes, approvals and provisioning actions are disabled for this account.</div>
   <div class="tools">
     <a class="tool" href="#">ACI One-Time Setup<small>Fabric bring-up data capture</small></a>
     <a class="tool" href="#">BAU Tenant Provisioning<small>Day-2 tenant changes via NetBox</small></a>
@@ -79,25 +80,41 @@
 // Client-side gate only — NOT real security. GitHub Pages is public static hosting;
 // anyone can read this file. Never put real secrets, APIC credentials or management IPs here.
 // Change these two values before publishing, or replace with a real auth backend.
-const VALID_USER = "admin";
-const VALID_PASS = "change-me";
+// Users and roles. "admin" = full access, "view" = view-only.
+const USERS = {
+  "admin": { pass: "change-me", role: "admin" },
+  "view":  { pass: "view",      role: "view" }
+};
 
 const $ = id => document.getElementById(id);
 $("show").addEventListener("change", e => $("pass").type = e.target.checked ? "text" : "password");
-function enter(){ $("logon").style.display="none"; $("app").style.display="block"; }
-if (sessionStorage.getItem("up-logged-in") === "1") enter();
+function enter(user){
+  $("logon").style.display="none"; $("app").style.display="block";
+  const role = USERS[user] ? USERS[user].role : "view";
+  $("welcome").textContent = "Welcome, " + user;
+  if (role === "view") {
+    $("viewonly").style.display="block";
+    $("appsub").textContent = "MeriXa — Universal Provisioning Tools — view-only.";
+    document.querySelectorAll(".tool").forEach(t => {
+      t.style.opacity = ".55"; t.style.pointerEvents = "none";
+      t.insertAdjacentHTML("beforeend", "<small>🔒 View-only — action disabled</small>");
+    });
+  }
+}
+const savedUser = sessionStorage.getItem("up-user");
+if (savedUser && USERS[savedUser]) enter(savedUser);
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const u = $("user").value.trim(), p = $("pass").value;
-  if (u === VALID_USER && p === VALID_PASS) {
-    sessionStorage.setItem("up-logged-in","1");
-    $("err").style.display="none"; enter();
+  if (USERS[u] && p === USERS[u].pass) {
+    sessionStorage.setItem("up-user", u);
+    $("err").style.display="none"; enter(u);
   } else {
     $("err").style.display="block"; $("pass").value=""; $("pass").focus();
   }
 });
 $("logout").addEventListener("click", e => {
-  e.preventDefault(); sessionStorage.removeItem("up-logged-in"); location.reload();
+  e.preventDefault(); sessionStorage.removeItem("up-user"); sessionStorage.removeItem("up-logged-in"); location.reload();
 });
 </script>
 </body>

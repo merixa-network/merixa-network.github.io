@@ -56,11 +56,42 @@
   <p class="foot"><a href="../">← Back to MX logon</a><br>Planned → Staged → Approved → Active</p>
 </div></div>
 <script>
-try {
-  const log = JSON.parse(localStorage.getItem("mx-tracking") || "[]");
-  log.push({user: sessionStorage.getItem("up-user") || "guest", page: "MX/universal-provision", time: new Date().toISOString()});
-  localStorage.setItem("mx-tracking", JSON.stringify(log.slice(-500)));
-} catch(e) {}
+async function mxLocation(){
+  const sources = [
+    ["https://ipapi.co/json/", d => ({ip:d.ip, city:d.city, region:d.region, country:d.country_name})],
+    ["https://ipwho.is/", d => ({ip:d.ip, city:d.city, region:d.region, country:d.country})]
+  ];
+  for (const [url, pick] of sources) {
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 3000);
+      const r = await fetch(url, {signal: ctl.signal});
+      if (!r.ok) continue;
+      const loc = pick(await r.json());
+      if (loc.ip || loc.city) return loc;
+    } catch(e) {}
+  }
+  return {};
+}
+function mxSave(entry){
+  try {
+    const log = JSON.parse(localStorage.getItem("mx-tracking") || "[]");
+    const i = log.findIndex(r => r.id === entry.id);
+    if (i >= 0) log[i] = entry; else log.push(entry);
+    localStorage.setItem("mx-tracking", JSON.stringify(log.slice(-500)));
+  } catch(e) {}
+}
+async function trackVisit(page, user){
+  const entry = {id: Date.now() + "-" + Math.random().toString(36).slice(2,8),
+    user: user || "guest", page: page, time: new Date().toISOString(),
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "", location: "locating…", ip: ""};
+  mxSave(entry);
+  const loc = await mxLocation();
+  entry.ip = loc.ip || "";
+  entry.location = [loc.city, loc.region, loc.country].filter(Boolean).join(", ") || "unknown";
+  mxSave(entry);
+  return entry;
+}
+trackVisit("MX/universal-provision", sessionStorage.getItem("up-user") || "guest");
 </script>
 </body>
 </html>

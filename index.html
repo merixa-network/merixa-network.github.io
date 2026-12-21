@@ -10,7 +10,11 @@
   .card{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);width:100%;max-width:420px;padding:36px 34px 30px}
   .logo{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#123a6d,#0e9bb5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-bottom:16px}
   h1{font-size:22px;line-height:1.25}
-  .sub{color:#5a6b82;font-size:14px;margin:6px 0 24px}
+  .sub{color:#5a6b82;font-size:14px;margin:6px 0 16px}
+  .explain{background:#eef5fb;border:1px solid #d4e4f2;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.55;color:#2c4258;margin-bottom:18px}
+  .explain b{color:#123a6d}
+  .explain ul{margin:8px 0 0 18px}
+  .explain li{margin:3px 0}
   label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
   input{width:100%;padding:12px 14px;border:1.5px solid #cfd9e6;border-radius:10px;font-size:15px;outline:none}
   input:focus{border-color:#0e9bb5;box-shadow:0 0 0 3px rgba(14,155,181,.18)}
@@ -33,6 +37,16 @@
   <div class="logo">MX</div>
   <h1>MeriXa — Universal Provisioning Tools</h1>
   <p class="sub">Network as Code · NetBox approval gate · ACI provisioning</p>
+  <div class="explain">
+    <b>What is MeriXa?</b> One front door for network provisioning — describe the change once, and it is checked, approved, then applied the same way every time. No hand-typed APIC changes, no drift.
+    <ul>
+      <li><b>ACI One-Time Setup</b> — capture fabric bring-up data before discovery</li>
+      <li><b>BAU Tenant Provisioning</b> — day-2 tenant, VRF, BD, EPG and contract changes</li>
+      <li><b>NetBox Approval Gate</b> — every change flows Planned → Staged → Approved → Active</li>
+      <li><b>Observability</b> — telemetry, metrics, logs and alerts in one view</li>
+    </ul>
+    <p style="margin-top:8px">Log on below to open the tools. Nothing reaches a live APIC without approval.</p>
+  </div>
   <div class="err" id="err">Incorrect username or password. Try again.</div>
   <form id="form">
     <label for="user">Username</label>

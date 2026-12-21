@@ -34,6 +34,14 @@
 <body>
 <h1>👥 Tracking</h1>
 <p class="sub" id="msg">Checking access…</p>
+<div class="card" id="signin" style="display:none">
+  <h2>Admin sign-in</h2>
+  <p class="sub">Enter your admin email — Supabase will email you a sign-in link. Only your email can read the tracking data.</p>
+  <p><input id="email" type="email" placeholder="you@example.com" autocomplete="email"
+     style="padding:11px 14px;border:1px solid var(--btn-bd);border-radius:10px;background:var(--btn-bg);color:var(--btn-fg);font-size:15px;width:min(340px,100%)">
+  <button id="sendlink">Email me a sign-in link</button></p>
+  <p class="sub" id="signinmsg"></p>
+</div>
 <div id="content" style="display:none">
   <div class="stats">
     <div class="stat"><b id="s-total">0</b><span>Total visits</span></div>
@@ -46,29 +54,69 @@
   <div class="card">
     <h2>Every visit</h2>
     <table><thead><tr><th>User</th><th>Page</th><th>Where</th><th>IP</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table>
-    <p style="margin-top:16px"><button id="clear">Clear tracking log</button></p>
+    <p style="margin-top:16px"><button id="signout">Sign out</button></p>
   </div>
 </div>
 <p class="foot"><a href="../">← Back to MX logon</a></p>
 <script>
-const user = sessionStorage.getItem("up-user");
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-if (user !== "admin") {
-  sessionStorage.setItem("mx-return", "tracking/");
-  document.getElementById("msg").innerHTML = "Admin only. <a href='../'>Log on as admin</a> — you will be redirected back here after logon.";
+const MX_SB_URL = "https://jjvqrvlkruzklsndvdhl.supabase.co";
+const MX_SB_KEY = "sb_publishable_VKqu5Y-Bs3MtWCoDJQ9Rpw_0xCJPURy";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// capture magic-link token from URL hash
+if (location.hash.includes("access_token=")) {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const token = params.get("access_token");
+  if (token) sessionStorage.setItem("mx-sb-token", token);
+  history.replaceState(null, "", location.pathname);
+}
+const token = sessionStorage.getItem("mx-sb-token");
+
+if (!token) {
+  document.getElementById("msg").textContent = "Cross-device MX login tracking, from Supabase.";
+  document.getElementById("signin").style.display = "block";
+  document.getElementById("sendlink").addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const msg = document.getElementById("signinmsg");
+    if (!email) { msg.textContent = "Enter your email first."; return; }
+    msg.textContent = "Sending…";
+    try {
+      const r = await fetch(MX_SB_URL + "/auth/v1/otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {
+        method: "POST",
+        headers: {"apikey": MX_SB_KEY, "Content-Type": "application/json"},
+        body: JSON.stringify({email: email, create_user: true})
+      });
+      msg.textContent = r.ok ? "Check your email and tap the sign-in link — it will bring you back here."
+                             : "Could not send link (" + r.status + "). Try again in a minute.";
+    } catch(e) { msg.textContent = "Network error sending link. Try again."; }
+  });
 } else {
-  document.getElementById("msg").textContent = "Who opened each MX page, in this browser. Newest first.";
+  document.getElementById("msg").textContent = "Who logged in to MX, from any device. Newest first.";
   document.getElementById("content").style.display = "block";
-  function render(){
-    let log = [];
-    try { log = JSON.parse(localStorage.getItem("mx-tracking") || "[]"); } catch(e) {}
+  document.getElementById("signout").addEventListener("click", () => {
+    sessionStorage.removeItem("mx-sb-token"); location.reload();
+  });
+  async function render(){
+    let rowsData = [];
+    try {
+      const r = await fetch(MX_SB_URL + "/rest/v1/mx_visits?select=*&order=created_at.desc&limit=500", {
+        headers: {"apikey": MX_SB_KEY, "Authorization": "Bearer " + token}
+      });
+      if (r.status === 401) { sessionStorage.removeItem("mx-sb-token"); location.reload(); return; }
+      rowsData = await r.json();
+      if (!Array.isArray(rowsData)) rowsData = [];
+    } catch(e) {}
+    const log = rowsData.map(r => ({
+      user: r.mx_user, page: r.page, time: r.created_at, tz: r.timezone,
+      ip: r.ip, location: [r.city, r.region, r.country].filter(Boolean).join(", ") || "unknown"
+    }));
     const today = new Date().toDateString();
     document.getElementById("s-total").textContent = log.length;
     document.getElementById("s-users").textContent = new Set(log.map(r => r.user)).size;
     document.getElementById("s-pages").textContent = new Set(log.map(r => r.page)).size;
     document.getElementById("s-today").textContent = log.filter(r => new Date(r.time).toDateString() === today).length;
     const byDay = {}, byPage = {};
-    log.forEach(r => {
+    log.slice().reverse().forEach(r => {
       const d = new Date(r.time).toLocaleDateString();
       byDay[d] = (byDay[d] || 0) + 1;
       byPage[r.page] = (byPage[r.page] || 0) + 1;
@@ -77,18 +125,17 @@ if (user !== "admin") {
     document.getElementById("daily").innerHTML = Object.keys(byDay).length
       ? Object.entries(byDay).slice(-14).map(([d,n]) =>
           "<div class='bar-row'><span class='day'>" + esc(d) + "</span><div class='bar' style='width:" + Math.round(n/maxDay*60) + "%'></div><b>" + n + "</b></div>").join("")
-      : "<p class='sub'>No visits recorded yet in this browser.</p>";
+      : "<p class='sub'>No visits recorded yet.</p>";
     document.getElementById("bypage").innerHTML = Object.keys(byPage).length
       ? Object.entries(byPage).sort((a,b) => b[1]-a[1]).map(([p,n]) =>
           "<div class='bar-row'><span class='chip'>" + esc(p) + "</span><b>" + n + "</b></div>").join("")
-      : "<p class='sub'>No visits recorded yet in this browser.</p>";
+      : "<p class='sub'>No visits recorded yet.</p>";
     document.getElementById("rows").innerHTML = log.length
-      ? log.slice().reverse().map(r =>
-          "<tr><td><span class='chip'>" + esc(r.user) + "</span></td><td>" + esc(r.page) + "</td><td>" + esc(r.location || "—") + (r.tz ? "<br><span class='chip'>" + esc(r.tz) + "</span>" : "") + "</td><td>" + esc(r.ip || "—") + "</td><td>" + esc(new Date(r.time).toLocaleString()) + "</td></tr>").join("")
-      : "<tr><td colspan='5'>No visits recorded yet in this browser.</td></tr>";
+      ? log.map(r =>
+          "<tr><td><span class='chip'>" + esc(r.user) + "</span></td><td>" + esc(r.page) + "</td><td>" + esc(r.location) + (r.tz ? "<br><span class='chip'>" + esc(r.tz) + "</span>" : "") + "</td><td>" + esc(r.ip || "—") + "</td><td>" + esc(new Date(r.time).toLocaleString()) + "</td></tr>").join("")
+      : "<tr><td colspan='5'>No visits visible. If you signed in with a different email, this stays empty — only the admin email can read tracking.</td></tr>";
   }
   render();
-  document.getElementById("clear").addEventListener("click", () => { localStorage.removeItem("mx-tracking"); render(); });
 }
 </script>
 </body>

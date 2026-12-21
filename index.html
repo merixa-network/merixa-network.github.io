@@ -57,7 +57,7 @@
     </div>
     <button type="submit">Log on</button>
   </form>
-  <p class="foot">Planned → Staged → Approved → Active<br>Nothing is applied without approval.</p>
+  <p class="foot">Planned → Staged → Approved → Active<br>Nothing is applied without approval.<br>Logins are recorded (user, time, approximate location).</p>
 </div>
 
 <div class="card" id="app" style="max-width:560px">
@@ -109,6 +109,20 @@ function mxSave(entry){
     localStorage.setItem("mx-tracking", JSON.stringify(log.slice(-500)));
   } catch(e) {}
 }
+const MX_SB_URL = "https://jjvqrvlkruzklsndvdhl.supabase.co";
+const MX_SB_KEY = "sb_publishable_VKqu5Y-Bs3MtWCoDJQ9Rpw_0xCJPURy";
+async function mxPostVisit(entry, loc){
+  try {
+    await fetch(MX_SB_URL + "/rest/v1/mx_visits", {
+      method: "POST",
+      headers: {"apikey": MX_SB_KEY, "Authorization": "Bearer " + MX_SB_KEY,
+                "Content-Type": "application/json", "Prefer": "return=minimal"},
+      body: JSON.stringify({mx_user: entry.user, page: entry.page, timezone: entry.tz,
+        city: loc.city || null, region: loc.region || null,
+        country: loc.country || null, ip: loc.ip || null})
+    });
+  } catch(e) {}
+}
 async function trackVisit(page, user){
   const entry = {id: Date.now() + "-" + Math.random().toString(36).slice(2,8),
     user: user || "guest", page: page, time: new Date().toISOString(),
@@ -118,6 +132,7 @@ async function trackVisit(page, user){
   entry.ip = loc.ip || "";
   entry.location = [loc.city, loc.region, loc.country].filter(Boolean).join(", ") || "unknown";
   mxSave(entry);
+  await mxPostVisit(entry, loc);
   return entry;
 }
 function enter(user){

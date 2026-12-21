@@ -94,6 +94,8 @@ function trackVisit(page, user){
 }
 function enter(user){
   trackVisit("MX front page", user);
+  const ret = sessionStorage.getItem("mx-return");
+  if (user === "admin" && ret) { sessionStorage.removeItem("mx-return"); location.href = ret; return; }
   $("logon").style.display="none"; $("app").style.display="block";
   const role = USERS[user] ? USERS[user].role : "view";
   $("welcome").textContent = "Welcome, " + user;

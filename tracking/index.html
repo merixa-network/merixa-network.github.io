@@ -34,6 +34,7 @@
 <script>
 const user = sessionStorage.getItem("up-user");
 if (user !== "admin") {
+  sessionStorage.setItem("mx-return", "tracking/");
   document.getElementById("msg").innerHTML = "Admin only. <a href='../'>Log on as admin</a> first, then open this page again in the same tab.";
 } else {
   document.getElementById("msg").textContent = "Who opened each MX page, in this browser. Newest first.";

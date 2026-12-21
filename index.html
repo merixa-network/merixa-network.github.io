@@ -85,7 +85,15 @@ const USERS = {
 
 const $ = id => document.getElementById(id);
 $("show").addEventListener("change", e => $("pass").type = e.target.checked ? "text" : "password");
+function trackVisit(page, user){
+  try {
+    const log = JSON.parse(localStorage.getItem("mx-tracking") || "[]");
+    log.push({user: user || "guest", page: page, time: new Date().toISOString()});
+    localStorage.setItem("mx-tracking", JSON.stringify(log.slice(-500)));
+  } catch(e) {}
+}
 function enter(user){
+  trackVisit("MX front page", user);
   $("logon").style.display="none"; $("app").style.display="block";
   const role = USERS[user] ? USERS[user].role : "view";
   $("welcome").textContent = "Welcome, " + user;

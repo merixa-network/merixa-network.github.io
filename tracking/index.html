@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>MX — Tracking</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(135deg,#0b1e3a,#123a6d 55%,#0e5a6d);min-height:100vh;color:#10233f;padding:28px 20px}
+  .wrap{max-width:880px;margin:0 auto}
+  .card{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:36px 34px 30px}
+  .logo{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#123a6d,#0e9bb5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-bottom:16px}
+  h1{font-size:26px} .sub{color:#5a6b82;font-size:14px;margin:6px 0 18px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e1e9f2;vertical-align:top}
+  th{color:#123a6d}
+  button{margin-top:18px;padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#123a6d,#0e9bb5);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+  .foot{margin-top:22px;font-size:13px;color:#8494ab;text-align:center}
+  a{color:#0e7c96}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="logo">MX</div>
+  <h1>Tracking</h1>
+  <p class="sub" id="msg">Checking access…</p>
+  <div id="content" style="display:none">
+    <table><thead><tr><th>User</th><th>Page</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table>
+    <button id="clear">Clear tracking log</button>
+  </div>
+  <p class="foot"><a href="../">← Back to MX logon</a></p>
+</div></div>
+<script>
+const user = sessionStorage.getItem("up-user");
+if (user !== "admin") {
+  document.getElementById("msg").innerHTML = "Admin only. <a href='../'>Log on as admin</a> first, then open this page again in the same tab.";
+} else {
+  document.getElementById("msg").textContent = "Who opened each MX page, in this browser. Newest first.";
+  document.getElementById("content").style.display = "block";
+  const rows = document.getElementById("rows");
+  function render(){
+    let log = [];
+    try { log = JSON.parse(localStorage.getItem("mx-tracking") || "[]"); } catch(e) {}
+    rows.innerHTML = log.length ? log.slice().reverse().map(r =>
+      "<tr><td>" + r.user + "</td><td>" + r.page + "</td><td>" + new Date(r.time).toLocaleString() + "</td></tr>"
+    ).join("") : "<tr><td colspan='3'>No visits recorded yet in this browser.</td></tr>";
+  }
+  render();
+  document.getElementById("clear").addEventListener("click", () => { localStorage.removeItem("mx-tracking"); render(); });
+}
+</script>
+</body>
+</html>

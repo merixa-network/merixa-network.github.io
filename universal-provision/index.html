@@ -55,5 +55,12 @@
   </div>
   <p class="foot"><a href="../">← Back to MX logon</a><br>Planned → Staged → Approved → Active</p>
 </div></div>
+<script>
+try {
+  const log = JSON.parse(localStorage.getItem("mx-tracking") || "[]");
+  log.push({user: sessionStorage.getItem("up-user") || "guest", page: "MX/universal-provision", time: new Date().toISOString()});
+  localStorage.setItem("mx-tracking", JSON.stringify(log.slice(-500)));
+} catch(e) {}
+</script>
 </body>
 </html>
